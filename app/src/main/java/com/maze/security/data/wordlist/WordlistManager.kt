@@ -26,20 +26,18 @@ class WordlistManager(private val context: Context) {
 
     private val dir: File get() = File(context.filesDir, "wordlists").apply { if (!exists()) mkdirs() }
 
-    private val bundled = listOf(
-        "passwords-common.txt",
-        "passwords-top100.txt",
-        "usernames-common.txt",
-        "directories-common.txt",
-        "subdomains-common.txt"
-    )
     // Bump to re-extract bundled lists after they change (filesDir survives app updates).
-    private val version = "2"
+    private val version = "4"
+
+    /** Every .txt shipped under assets/wordlists — enumerated, not hard-coded. */
+    private fun assetWordlists(): List<String> = runCatching {
+        context.assets.list("wordlists")?.filter { it.endsWith(".txt") } ?: emptyList()
+    }.getOrDefault(emptyList())
 
     suspend fun ensureBundled() = withContext(Dispatchers.IO) {
         val marker = File(dir, ".v")
         val fresh = !marker.exists() || marker.readText().trim() != version
-        for (name in bundled) {
+        for (name in assetWordlists()) {
             val dest = File(dir, name)
             if (fresh || !dest.exists()) {
                 runCatching {
@@ -62,6 +60,7 @@ class WordlistManager(private val context: Context) {
 
     suspend fun list(): List<Wordlist> = withContext(Dispatchers.IO) {
         ensureBundled()
+        val bundledNames = assetWordlists().toSet()
         (dir.listFiles()?.toList() ?: emptyList())
             .filter { it.isFile && !it.name.startsWith(".") }
             .sortedBy { it.name }
@@ -70,8 +69,8 @@ class WordlistManager(private val context: Context) {
                     name = it.name,
                     path = it.absolutePath,
                     lineCount = runCatching { it.useLines { s -> s.count() } }.getOrDefault(0),
-                    bundled = it.name in bundled,
-                    kind = kindOf(it.name, it.name in bundled)
+                    bundled = it.name in bundledNames,
+                    kind = kindOf(it.name, it.name in bundledNames)
                 )
             }
     }
@@ -91,7 +90,7 @@ class WordlistManager(private val context: Context) {
 
     suspend fun delete(path: String): Boolean = withContext(Dispatchers.IO) {
         val f = File(path)
-        if (f.name in bundled) false else f.delete()
+        if (f.name in assetWordlists()) false else f.delete()
     }
 
     /** Reads up to [maxLines] lines of a wordlist for in-app viewing (avoids OOM on huge lists). */

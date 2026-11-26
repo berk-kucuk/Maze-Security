@@ -80,7 +80,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit) {
 
             Spacer(Modifier.height(24.dp))
             SectionTitle("About")
-            Text("Maze Security 1.0.0", style = MaterialTheme.typography.bodyLarge)
+            Text("ONYX 1.1.0", style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(4.dp))
             Text(
                 "Root-free mobile pentest toolkit. Use only against systems you are " +

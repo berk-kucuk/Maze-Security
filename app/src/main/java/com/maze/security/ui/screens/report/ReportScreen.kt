@@ -183,7 +183,7 @@ private fun buildReport(
     findings: List<Finding>, log: List<String>,
     exitCode: Int?, durationMs: Long?
 ): String = buildString {
-    appendLine("=== Maze Security scan report ===")
+    appendLine("=== ONYX scan report ===")
     appendLine("Target:   $targetLabel")
     appendLine("Tool:     $toolLabel")
     appendLine("Duration: ${durationMs ?: "-"} ms")
@@ -198,13 +198,13 @@ private fun buildReport(
 
 private fun copyToClipboard(context: Context, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText("Maze Security report", text))
+    cm.setPrimaryClip(ClipData.newPlainText("ONYX report", text))
 }
 
 private fun shareText(context: Context, text: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "Maze Security scan report")
+        putExtra(Intent.EXTRA_SUBJECT, "ONYX scan report")
         putExtra(Intent.EXTRA_TEXT, text)
     }
     context.startActivity(Intent.createChooser(intent, "Share report"))

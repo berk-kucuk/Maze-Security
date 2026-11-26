@@ -44,11 +44,25 @@ import com.maze.security.domain.TargetValidator
 import com.maze.security.domain.model.InputKind
 import com.maze.security.domain.model.Target
 import com.maze.security.domain.model.TargetType
+import com.maze.security.domain.model.ToolType
 import com.maze.security.ui.SessionViewModel
 import com.maze.security.ui.components.InfoBanner
 import com.maze.security.ui.components.SectionTitle
 import com.maze.security.ui.theme.MazeCyan
 import kotlinx.coroutines.launch
+
+/** Field label for the TEXT-input tools, so each shows the input it actually wants. */
+private fun targetHintLabel(tool: ToolType): String = when (tool) {
+    ToolType.USERNAME_ENUM -> "Username"
+    ToolType.BLE_GATT -> "Device MAC (AA:BB:CC:DD:EE:FF)"
+    ToolType.APK_ANALYZE -> "APK file path"
+    ToolType.HASH_CRACK, ToolType.HASH_ID -> "Hash"
+    ToolType.JWT_CRACK -> "JWT (header.payload.signature)"
+    ToolType.CVE_LOOKUP -> "Product / keyword"
+    ToolType.WORDLIST_GEN -> "Base word"
+    ToolType.NETCAT -> "host:port"
+    else -> "Text / keyword"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,18 +80,22 @@ fun TargetScreen(
     val recent by container.history.recentTargets.collectAsState(initial = emptyList())
 
     val isHostTool = tool.input == InputKind.HOST
+    val noTarget = tool.input == InputKind.NONE
     val label = when (tool.input) {
         InputKind.HOST -> "IP address or domain"
-        InputKind.TEXT -> "Text / keyword"
+        InputKind.TEXT -> targetHintLabel(tool)
         InputKind.PASSWORD -> "Password"
+        InputKind.NONE -> ""
     }
     val hint = when (tool.input) {
         InputKind.HOST -> "Enter the IP or domain of the system you are authorised to test."
-        InputKind.TEXT -> "Enter the text this tool should process (e.g. a string, token or product keyword)."
+        InputKind.TEXT -> "Enter the input this tool should process (e.g. a URL, username, MAC, hash or file path)."
         InputKind.PASSWORD -> "Enter the password to analyse — it is processed on-device."
+        InputKind.NONE -> "This tool scans your own device's radios — no target is required."
     }
 
     fun submit(value: String) {
+        if (noTarget) { onContinue(); return }
         val v = value.trim()
         if (v.isEmpty()) { error = "This field is required"; return }
         error = null
@@ -114,32 +132,34 @@ fun TargetScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
-            Text(if (isHostTool) "Enter a target" else "Enter input",
+            Text(if (noTarget) "Ready to run" else if (isHostTool) "Enter a target" else "Enter input",
                 style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
             Text(hint, style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
 
-            OutlinedTextField(
-                value = input,
-                onValueChange = { input = it; error = null },
-                singleLine = true,
-                label = { Text(label) },
-                isError = error != null,
-                visualTransformation = if (tool.input == InputKind.PASSWORD)
-                    PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = if (tool.input == InputKind.PASSWORD) KeyboardType.Password else KeyboardType.Uri,
-                    imeAction = ImeAction.Go
-                ),
-                supportingText = { error?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(12.dp))
+            if (!noTarget) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it; error = null },
+                    singleLine = true,
+                    label = { Text(label) },
+                    isError = error != null,
+                    visualTransformation = if (tool.input == InputKind.PASSWORD)
+                        PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = if (tool.input == InputKind.PASSWORD) KeyboardType.Password else KeyboardType.Uri,
+                        imeAction = ImeAction.Go
+                    ),
+                    supportingText = { error?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(12.dp))
+            }
             Button(
                 onClick = { submit(input) },
-                enabled = !resolving && input.isNotBlank(),
+                enabled = !resolving && (noTarget || input.isNotBlank()),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (resolving) {

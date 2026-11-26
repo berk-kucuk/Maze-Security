@@ -1,5 +1,10 @@
 package com.maze.security.ui.screens.config
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +36,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.maze.security.AppContainer
 import com.maze.security.data.wordlist.Wordlist
 import com.maze.security.data.wordlist.WordlistKind
@@ -42,6 +49,24 @@ import com.maze.security.ui.components.InfoBanner
 import com.maze.security.ui.components.SectionTitle
 import com.maze.security.ui.theme.MazeAmber
 import com.maze.security.ui.theme.MazeCyan
+
+/** Dangerous permissions each tool needs at runtime (wireless/BT radios). */
+private fun permsFor(tool: ToolType): List<String> {
+    val s = Build.VERSION.SDK_INT
+    return when (tool) {
+        ToolType.WIFI_SCAN, ToolType.ROGUE_AP -> buildList {
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (s >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.NEARBY_WIFI_DEVICES)
+        }
+        ToolType.BT_SCAN -> if (s >= Build.VERSION_CODES.S)
+            listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+            else listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        ToolType.BLE_GATT -> if (s >= Build.VERSION_CODES.S)
+            listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
+        else listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        else -> emptyList()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +83,19 @@ fun ConfigScreen(
 
     LaunchedEffect(Unit) { wordlists = container.wordlists.list() }
 
+    val context = LocalContext.current
+    fun missingPerms(): List<String> = permsFor(tool).filter {
+        ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+    }
+    val permLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { if (missingPerms().isEmpty()) { session.startScan(); onRun() } }
+    fun runWithPerms() {
+        val missing = missingPerms()
+        if (missing.isEmpty()) { session.startScan(); onRun() }
+        else permLauncher.launch(missing.toTypedArray())
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -71,10 +109,7 @@ fun ConfigScreen(
         },
         bottomBar = {
             Button(
-                onClick = {
-                    session.startScan()
-                    onRun()
-                },
+                onClick = { runWithPerms() },
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
@@ -102,7 +137,15 @@ fun ConfigScreen(
                     BruteConfig(session, wordlists, onOpenWordlists)
                 ToolType.DIR_SCAN -> DirScanConfig(session, wordlists, onOpenWordlists)
                 ToolType.SUBDOMAINS -> SubdomainConfig(session, wordlists, onOpenWordlists)
-                ToolType.SMTP_RELAY, ToolType.SNMP -> PortConfig(session, tool)
+                ToolType.SMTP_RELAY, ToolType.SNMP, ToolType.NETCAT -> PortConfig(session, tool)
+                ToolType.CONTENT_FUZZ ->
+                    WordlistOnlyConfig(session, wordlists, onOpenWordlists, WordlistKind.DIRECTORY, "Content wordlist (FUZZ values)")
+                ToolType.HASH_CRACK ->
+                    WordlistOnlyConfig(session, wordlists, onOpenWordlists, WordlistKind.PASSWORD, "Password wordlist")
+                ToolType.PASSWORD_STATS ->
+                    WordlistOnlyConfig(session, wordlists, onOpenWordlists, WordlistKind.PASSWORD, "Password list to analyse")
+                ToolType.JWT_CRACK ->
+                    WordlistOnlyConfig(session, wordlists, onOpenWordlists, WordlistKind.PASSWORD, "Secret wordlist")
                 else -> SimpleReconConfig(tool)
             }
 
@@ -159,6 +202,22 @@ private fun SubdomainConfig(session: SessionViewModel, wordlists: List<Wordlist>
     SectionTitle("Brute wordlist")
     WordlistPicker("Subdomain wordlist (none = built-in list)",
         wordlists.forKind(WordlistKind.SUBDOMAIN), c.wordlistPath, allowNone = true) { path ->
+        session.updateConfig { it.copy(wordlistPath = path) }
+    }
+    WordlistLink(onOpenWordlists)
+}
+
+@Composable
+private fun WordlistOnlyConfig(
+    session: SessionViewModel,
+    wordlists: List<Wordlist>,
+    onOpenWordlists: () -> Unit,
+    kind: WordlistKind,
+    label: String
+) {
+    val c by session.config.collectAsState()
+    SectionTitle("Wordlist")
+    WordlistPicker(label, wordlists.forKind(kind), c.wordlistPath, allowNone = false) { path ->
         session.updateConfig { it.copy(wordlistPath = path) }
     }
     WordlistLink(onOpenWordlists)

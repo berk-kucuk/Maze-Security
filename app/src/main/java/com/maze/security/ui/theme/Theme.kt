@@ -15,14 +15,18 @@ import androidx.core.view.WindowCompat
 /** User-selectable theme mode persisted in settings. */
 enum class ThemeMode { OLED, WHITE, SYSTEM }
 
+// Monochrome OLED: pure black canvas, white as the single accent. Severity
+// colours are reserved for findings only (see SeverityChip), never chrome.
 private val OledColorScheme = darkColorScheme(
-    primary = MazeGreen,
+    primary = Color.White,
     onPrimary = Color.Black,
-    primaryContainer = MazeGreenDim,
-    onPrimaryContainer = Color.Black,
-    secondary = MazeCyan,
+    primaryContainer = Color(0xFF1C1C1C),
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFFB4B4B4),
     onSecondary = Color.Black,
-    tertiary = MazeAmber,
+    secondaryContainer = Color(0xFF1C1C1C),
+    onSecondaryContainer = Color.White,
+    tertiary = Color(0xFFB4B4B4),
     background = OledBackground,
     onBackground = OledOnBackground,
     surface = OledSurface,
@@ -30,18 +34,22 @@ private val OledColorScheme = darkColorScheme(
     surfaceVariant = OledSurfaceVariant,
     onSurfaceVariant = OledOnSurfaceVariant,
     outline = OledOutline,
+    outlineVariant = Color(0xFF1A1A1A),
     error = MazeRed,
     onError = Color.Black
 )
 
+// Monochrome white: paper-white canvas, near-black as the single accent.
 private val WhiteColorScheme = lightColorScheme(
-    primary = LightGreen,
+    primary = Color(0xFF0B0B0B),
     onPrimary = Color.White,
-    primaryContainer = MazeGreen,
-    onPrimaryContainer = Color.Black,
-    secondary = Color(0xFF00838F),
+    primaryContainer = Color(0xFFE8E8E8),
+    onPrimaryContainer = Color(0xFF0B0B0B),
+    secondary = Color(0xFF585858),
     onSecondary = Color.White,
-    tertiary = Color(0xFFB37400),
+    secondaryContainer = Color(0xFFECECEC),
+    onSecondaryContainer = Color(0xFF0B0B0B),
+    tertiary = Color(0xFF585858),
     background = LightBackground,
     onBackground = LightOnBackground,
     surface = LightSurface,
@@ -49,6 +57,7 @@ private val WhiteColorScheme = lightColorScheme(
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
     outline = LightOutline,
+    outlineVariant = Color(0xFFE4E4E4),
     error = Color(0xFFD32F2F),
     onError = Color.White
 )

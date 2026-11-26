@@ -44,7 +44,7 @@ fun ConsentScreen(container: AppContainer, onAccepted: () -> Unit) {
                 .padding(24.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Text("Maze Security", style = MaterialTheme.typography.headlineSmall,
+            Text("ONYX", style = MaterialTheme.typography.headlineSmall,
                 color = MazeGreen, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text("Root-free mobile pentest toolkit",

@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.maze.security.AppContainer
 import com.maze.security.domain.model.Finding
+import com.maze.security.domain.model.InputKind
 import com.maze.security.domain.model.LineStream
 import com.maze.security.domain.model.ScanConfig
 import com.maze.security.domain.model.ScanEvent
 import com.maze.security.domain.model.Target
+import com.maze.security.domain.model.TargetType
 import com.maze.security.domain.model.ToolType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,8 +57,10 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
     val container_: AppContainer get() = container
 
     fun startScan() {
-        val target = _target.value ?: return
         val tool = _selectedTool.value ?: return
+        // Wireless tools scan the device's own radios; they need no host target.
+        val target = _target.value
+            ?: if (tool.input == InputKind.NONE) Target("local-radio", TargetType.IP) else return
         scanJob?.cancel()
         _scan.value = ScanState(running = true)
         val engine = container.scannerFor(tool)

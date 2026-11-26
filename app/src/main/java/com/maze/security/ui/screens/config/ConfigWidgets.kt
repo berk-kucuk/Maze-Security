@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -117,6 +118,19 @@ fun WordlistPicker(
     val paths = buildList<String?> {
         if (allowNone) add(null)
         addAll(wordlists.map { it.path })
+    }
+    // When a wordlist is mandatory and none is chosen yet, default to the largest
+    // available list so the tool works out of the box (e.g. hash cracker finds "test").
+    if (!allowNone) {
+        LaunchedEffect(wordlists, selectedPath) {
+            if (selectedPath == null && wordlists.isNotEmpty()) {
+                // Prefer the largest list that is still reasonable (≤20k) so defaults
+                // stay fast — e.g. passwords default to the 10k list (which has "test").
+                val def = wordlists.filter { it.lineCount in 1..20000 }.maxByOrNull { it.lineCount }
+                    ?: wordlists.minByOrNull { it.lineCount }
+                onSelected(def?.path)
+            }
+        }
     }
     val selectedIndex = paths.indexOf(selectedPath).let { if (it >= 0) it else 0 }
     Column {

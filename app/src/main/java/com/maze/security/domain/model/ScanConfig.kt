@@ -27,6 +27,10 @@ data class ScanConfig(
     val stopOnFirst: Boolean = true,
     // Path/subdomain wordlist (Directory Scanner, Subdomain Enumeration)
     val wordlistPath: String? = null,
+    // BLE GATT Explorer
+    val gattAutoRead: Boolean = true,       // read every readable characteristic
+    val gattWriteUuid: String = "",         // characteristic UUID to write to (optional)
+    val gattWriteHex: String = "",          // hex payload, e.g. "01ff" (optional)
     // Shared
     val threads: Int = 16,
     val timeoutMs: Long = 4000,

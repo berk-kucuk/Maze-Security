@@ -24,3 +24,7 @@ key.properties
 
 # Kotlin daemon logs
 .kotlin/
+
+# --- Build artifacts, caches and local files ---
+.env
+*.log

@@ -51,7 +51,7 @@ Host requirements: Linux x86_64, Android NDK r26+, `make`, `cmake`,
 * After building, rebuild the app: `./gradlew :app:assembleDebug`. The new
   binaries are picked up automatically from `jniLibs`.
 * To verify a binary loads on-device:
-  `adb shell run-as com.maze.security ./lib/arm64/libnmap.so --version` (debug).
+  `adb shell run-as com.maze.onyx ./lib/arm64/libnmap.so --version` (debug).
 
 
 ## Android cross-compile fixes applied

@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Maze Security"
+rootProject.name = "Onyx"
 include(":app")

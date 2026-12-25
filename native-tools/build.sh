@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ###############################################################################
-# Maze Security — native tool build system
+# Onyx — native tool build system
 #
 # Cross-compiles the bundled pentest binaries (nmap, hydra, medusa) and their
 # dependencies (zlib, OpenSSL, libssh2, libssh) for Android using the NDK, then

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 ###############################################################################
-# Maze Security — nuclei (Go) cross-build for Android
+# Onyx — nuclei (Go) cross-build for Android
 #
 # nuclei is written in Go, so it does NOT use the C autotools pipeline in
 # build.sh. This script cross-compiles it with the Go toolchain + NDK clang and

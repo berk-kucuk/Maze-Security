@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Maze Security" width="170" />
+  <img src="assets/logo.png" alt="Onyx" width="170" />
 </p>
 
-<h1 align="center">Maze Security</h1>
+<h1 align="center">Onyx</h1>
 
 <p align="center">
   <b>A root-free mobile penetration-testing toolkit for Android.</b><br/>
@@ -19,7 +19,7 @@
 
 ---
 
-> **Legal notice.** Maze Security is for **authorised security testing and education only**.
+> **Legal notice.** Onyx is for **authorised security testing and education only**.
 > Run it exclusively against systems you own or have **explicit written permission** to test.
 > Unauthorised scanning, brute-forcing or probing is illegal in most jurisdictions and is entirely
 > your responsibility. The app shows a consent gate on first launch for this reason.
@@ -204,7 +204,7 @@ tools simply show a *BINARY MISSING* badge while the Kotlin tools keep working.
 
 ## Out of scope
 
-By design Maze Security **does not** include offensive-only capabilities such as denial-of-service,
+By design Onyx **does not** include offensive-only capabilities such as denial-of-service,
 persistent web shells / backdoors, or phishing/website-cloning tools. It focuses on reconnaissance,
 assessment and authorised credential testing.
 

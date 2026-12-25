@@ -13,15 +13,15 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.maze.security"
+    namespace = "com.maze.onyx"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.maze.security"
+        applicationId = "com.maze.onyx"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         ndk {
             // Bundled native tool binaries are shipped for these ABIs.
